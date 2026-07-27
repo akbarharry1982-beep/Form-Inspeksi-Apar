@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Form Inspeksi Apar</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6; /* bg-gray-100 */
+        }
+        /* Custom styles for radio buttons to make them look better */
+        .status-radio:checked + label {
+            font-weight: 600;
+        }
+        .radio-baik:checked + label { color: #15803d; /* green-700 */ }
+        .radio-rusak:checked + label { color: #b91c1c; /* red-700 */ }
+        .radio-na:checked + label { color: #4b5563; /* gray-600 */ }
+        
+        /* Modal styling */
+        #result-modal {
+            transition: opacity 0.3s ease;
+        }
+    </style>
+</head>
+<body class="text-gray-800 antialiased p-4 md:p-8 min-h-screen flex items-center justify-center">
+
+    <div class="max-w-3xl w-full bg-white rounded-2xl shadow-xl overflow-hidden">
+        
+        <!-- Header -->
+        <div class="bg-red-600 px-6 py-8 text-white text-center">
+            <h1 class="text-3xl font-bold mb-2">Form Inspeksi Apar</h1>
+            <p class="text-red-100 text-sm">Alat Pemadam Api Ringan - Checklist Pemeriksaan Rutin</p>
+        </div>
+
+        <!-- Form Content -->
+        <form id="aparForm" class="p-6 md:p-8">
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8 border-b border-gray-200 pb-8">
+                <div>
+                    <label for="inspector" class="block text-sm font-medium text-gray-700 mb-1">Nama Inspektur</label>
+                    <input type="text" id="inspector" name="inspector" required
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none transition-shadow"
+                        placeholder="Masukkan nama pemeriksa">
+                </div>
+                <div>
+                    <label for="date" class="block text-sm font-medium text-gray-700 mb-1">Tanggal & Waktu Inspeksi (WITA)</label>
+                    <input type="datetime-local" id="date" name="date" required
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none transition-shadow">
+                </div>
+                <div>
+                    <label for="location" class="block text-sm font-medium text-gray-700 mb-1">Lokasi / Area</label>
+                    <div class="relative">
+                        <select id="location" name="location" required
+                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none transition-shadow bg-white appearance-none cursor-pointer">
+                            <option value="" disabled selected>Pilih Lokasi/Area</option>
+                            <option value="Office">Office</option>
+                            <option value="Produksi">Produksi</option>
+                            <option value="Plant">Plant</option>
+                            <option value="Logistik">Logistik</option>
+                            <option value="Fuel">Fuel</option>
+                            <option value="Lainnya">Lainnya</option>
+                        </select>
+                        <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-gray-500">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </div>
+                    </div>
+                    <!-- Input tambahan untuk lokasi lainnya (disembunyikan secara default) -->
+                    <input type="text" id="location_other" name="location_other" 
+                        class="w-full px-4 py-2 mt-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none transition-shadow hidden"
+                        placeholder="Ketik lokasi / area secara spesifik...">
+                </div>
+                <div>
+                    <label for="apar_id" class="block text-sm font-medium text-gray-700 mb-1">Nomor/ID APAR</label>
+                    <input type="text" id="apar_id" name="apar_id" required
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none transition-shadow"
+                        placeholder="Nomor identifikasi APAR">
+                </div>
+            </div>
+
+            <div class="mb-8">
+                <h2 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+                    <svg class="w-6 h-6 mr-2 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
+                    Daftar Pengecekan
+                </h2>
+                
+                <div class="bg-gray-50 rounded-xl p-1 shadow-inner">
+                    <!-- Table Header (hidden on mobile, visible on md+) -->
+                    <div class="hidden md:grid grid-cols-12 gap-4 px-4 py-3 text-sm font-medium text-gray-500 border-b border-gray-200 bg-gray-100 rounded-t-lg">
+                        <div class="col-span-6">Komponen / Item</div>
+                        <div class="col-span-2 text-center text-green-600">Baik</div>
+                        <div class="col-span-2 text-center text-red-600">Rusak/Tidak Ada</div>
+                        <div class="col-span-2 text-center text-gray-600">N/A</div>
+                    </div>
+
+                    <div class="flex flex-col gap-2 p-2" id="checklist-container">
+                        <!-- Checklist items will be generated by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-8">
+                <label for="notes" class="block text-sm font-medium text-gray-700 mb-1">Catatan Tambahan (Opsional)</label>
+                <textarea id="notes" name="notes" rows="3"
+                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none transition-shadow resize-none"
+                    placeholder="Tuliskan temuan atau tindakan perbaikan yang diperlukan..."></textarea>
+            </div>
+
+            <div class="flex justify-end">
+                <button type="submit" 
+                    class="bg-red-600 hover:bg-red-700 text-white font-semibold py-3 px-8 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 transform hover:-translate-y-0.5 focus:outline-none focus:ring-4 focus:ring-red-300">
+                    Simpan Laporan Inspeksi
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Custom Modal for Results (Replaces alert) -->
+    <div id="result-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full transform scale-95 transition-transform duration-300" id="modal-content">
+            <div class="p-6 text-center border-b border-gray-100">
+                <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-8 h-8 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                </div>
+                <h3 class="text-2xl font-bold text-gray-800">Inspeksi Berhasil Disimpan</h3>
+                <p class="text-gray-500 mt-2">Ringkasan hasil pengecekan APAR.</p>
+            </div>
+            
+            <div class="p-6 bg-gray-50 max-h-96 overflow-y-auto text-left text-sm" id="modal-summary">
+                <!-- Summary content will be injected here -->
+            </div>
+            
+            <div class="p-4 border-t border-gray-100 flex justify-end gap-3 bg-white rounded-b-2xl">
+                <button type="button" id="btn-close-modal" class="px-5 py-2.5 bg-gray-200 hover:bg-gray-300 text-gray-800 font-medium rounded-lg transition-colors">
+                    Tutup
+                </button>
+                <button type="button" id="btn-print" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors flex items-center">
+                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                    Cetak
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Mendapatkan waktu saat ini
+            const now = new Date();
+            
+            // Menggunakan Intl.DateTimeFormat untuk secara spesifik mengambil waktu di zona WITA (Asia/Makassar)
+            const options = { 
+                timeZone: 'Asia/Makassar', 
+                year: 'numeric', 
+                month: '2-digit', 
+                day: '2-digit', 
+                hour: '2-digit', 
+                minute: '2-digit', 
+                hour12: false 
+            };
+            
+            const formatter = new Intl.DateTimeFormat('en-US', options);
+            const parts = formatter.formatToParts(now);
+            
+            // Mengekstrak hasil format ke dalam objek agar mudah disusun
+            const dateParts = {};
+            parts.forEach(({ type, value }) => {
+                dateParts[type] = value;
+            });
+            
+            // Susun ke format YYYY-MM-DDTHH:mm yang diwajibkan oleh input datetime-local
+            // Menyesuaikan kasus di mana jam 24:00 (tengah malam) dibaca sebagai '24'
+            let hour = dateParts.hour === '24' ? '00' : dateParts.hour;
+            const formattedDate = `${dateParts.year}-${dateParts.month}-${dateParts.day}T${hour}:${dateParts.minute}`;
+            
+            // Memasukkan nilai ke dalam kolom input
+            document.getElementById('date').value = formattedDate;
+
+            // Logika untuk menampilkan input teks jika memilih "Lainnya" pada Lokasi
+            const locationSelect = document.getElementById('location');
+            const locationOtherInput = document.getElementById('location_other');
+
+            locationSelect.addEventListener('change', function() {
+                if (this.value === 'Lainnya') {
+                    locationOtherInput.classList.remove('hidden');
+                    locationOtherInput.setAttribute('required', 'required'); // Wajib diisi
+                    locationOtherInput.focus();
+                } else {
+                    locationOtherInput.classList.add('hidden');
+                    locationOtherInput.removeAttribute('required');
+                }
+            });
+
+            // The specific items requested by the user
+            const checklistItems = [
+                { id: 'pin', label: 'Pin Pengaman', desc: 'Terpasang dan tersegel rapat' },
+                { id: 'tuas', label: 'Tuas', desc: 'Dapat ditekan, tidak bengkok/rusak' },
+                { id: 'tekanan', label: 'Pengukur Tekanan', desc: 'Jarum berada di area hijau' },
+                { id: 'selang', label: 'Selang', desc: 'Tidak retak, bocor, atau tersumbat' },
+                { id: 'tabung', label: 'Tabung', desc: 'Tidak berkarat, penyok, atau bocor' },
+                { id: 'nozzle', label: 'Nozzle', desc: 'Bersih, tidak tersumbat kotoran' },
+                { id: 'sabuk', label: 'Sabuk Tabung', desc: 'Kencang, tidak putus/robek' }
+            ];
+
+            const container = document.getElementById('checklist-container');
+
+            // Generate HTML for each checklist item
+            checklistItems.forEach((item, index) => {
+                const itemHTML = `
+                    <div class="flex flex-col md:flex-row md:items-center bg-white p-4 rounded-lg border border-gray-100 hover:shadow-md transition-shadow">
+                        <!-- Mobile Label -->
+                        <div class="md:hidden font-semibold text-gray-800 mb-2">${index + 1}. ${item.label}</div>
+                        
+                        <!-- Desktop Label & Description -->
+                        <div class="hidden md:block md:w-1/2 pr-4">
+                            <div class="font-medium text-gray-800 text-base">${item.label}</div>
+                            <div class="text-xs text-gray-500 mt-0.5">${item.desc}</div>
+                        </div>
+
+                        <!-- Mobile Description -->
+                        <div class="md:hidden text-sm text-gray-500 mb-3">${item.desc}</div>
+
+                        <!-- Radio Buttons -->
+                        <div class="flex-1 grid grid-cols-3 gap-2 md:gap-4 md:w-1/2">
+                            <!-- Baik -->
+                            <div class="relative flex items-center justify-center md:border-l border-gray-200">
+                                <input type="radio" id="${item.id}_baik" name="${item.id}" value="Baik" class="peer sr-only status-radio radio-baik" required>
+                                <label for="${item.id}_baik" class="w-full text-center py-2 px-1 rounded-md cursor-pointer border border-gray-200 text-sm text-gray-600 hover:bg-green-50 peer-checked:bg-green-100 peer-checked:border-green-500 peer-checked:text-green-700 transition-colors">
+                                    <span class="md:hidden">Baik</span>
+                                    <svg class="hidden md:inline-block w-5 h-5 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                </label>
+                            </div>
+                            
+                            <!-- Rusak -->
+                            <div class="relative flex items-center justify-center md:border-l border-gray-200">
+                                <input type="radio" id="${item.id}_rusak" name="${item.id}" value="Rusak" class="peer sr-only status-radio radio-rusak">
+                                <label for="${item.id}_rusak" class="w-full text-center py-2 px-1 rounded-md cursor-pointer border border-gray-200 text-sm text-gray-600 hover:bg-red-50 peer-checked:bg-red-100 peer-checked:border-red-500 peer-checked:text-red-700 transition-colors">
+                                    <span class="md:hidden">Rusak</span>
+                                    <svg class="hidden md:inline-block w-5 h-5 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                                </label>
+                            </div>
+
+                            <!-- N/A -->
+                            <div class="relative flex items-center justify-center md:border-l border-gray-200">
+                                <input type="radio" id="${item.id}_na" name="${item.id}" value="N/A" class="peer sr-only status-radio radio-na">
+                                <label for="${item.id}_na" class="w-full text-center py-2 px-1 rounded-md cursor-pointer border border-gray-200 text-sm text-gray-600 hover:bg-gray-100 peer-checked:bg-gray-200 peer-checked:border-gray-500 peer-checked:text-gray-800 transition-colors">
+                                    <span class="md:hidden">N/A</span>
+                                    <span class="hidden md:inline-block font-medium">N/A</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.insertAdjacentHTML('beforeend', itemHTML);
+            });
+
+            // Form submission logic
+            const form = document.getElementById('aparForm');
+            const submitBtn = form.querySelector('button[type="submit"]');
+            const modal = document.getElementById('result-modal');
+            const modalContent = document.getElementById('modal-content');
+            const btnClose = document.getElementById('btn-close-modal');
+            const btnPrint = document.getElementById('btn-print');
+            const modalSummary = document.getElementById('modal-summary');
+
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+
+                // Gather general data
+                const inspector = document.getElementById('inspector').value;
+                const date = document.getElementById('date').value;
+                let location = document.getElementById('location').value;
+                
+                // Jika lokasi yang dipilih "Lainnya", ambil nilai dari input teks ketikan
+                if (location === 'Lainnya') {
+                    location = document.getElementById('location_other').value + ' (Lainnya)';
+                }
+                
+                const aparId = document.getElementById('apar_id').value;
+                const notes = document.getElementById('notes').value;
+
+                // Format tanggal untuk tampilan rapi di modal
+                const formattedDisplayDate = date.replace('T', ' ') + ' WITA';
+
+                const getRadioValue = (name) => {
+                    const checked = document.querySelector(`input[name="${name}"]:checked`);
+                    return checked ? checked.value : 'Belum dicek';
+                };
+
+                // Membuat Objek Data JSON untuk dikirim ke Google Sheets
+                const formData = {
+                    date: formattedDisplayDate,
+                    inspector: inspector,
+                    location: location,
+                    apar_id: aparId,
+                    notes: notes,
+                    pin: getRadioValue('pin'),
+                    tuas: getRadioValue('tuas'),
+                    tekanan: getRadioValue('tekanan'),
+                    selang: getRadioValue('selang'),
+                    tabung: getRadioValue('tabung'),
+                    nozzle: getRadioValue('nozzle'),
+                    sabuk: getRadioValue('sabuk')
+                };
+
+                // URL WEB APP GOOGLE APPS SCRIPT
+                const scriptURL = 'https://script.google.com/macros/s/AKfycbxOfe5kibovAncG-NUjdIRez-zCDGnMNGrhKIebZWBJwLCGoY4TJmvVdYihUmumQVCVkw/exec'; 
+
+                // Ubah tampilan tombol menjadi state "Loading"
+                const originalBtnText = submitBtn.innerHTML;
+                submitBtn.disabled = true;
+                submitBtn.classList.add('cursor-not-allowed', 'opacity-75');
+                submitBtn.innerHTML = `
+                    <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white inline-block" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    Menyimpan ke Database...
+                `;
+
+                fetch(scriptURL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // text/plain menghindari error CORS preflight
+                    body: JSON.stringify(formData)
+                })
+                .then(response => response.json())
+                .then(data => {
+                    // Kembalikan tombol ke kondisi semula
+                    submitBtn.disabled = false;
+                    submitBtn.classList.remove('cursor-not-allowed', 'opacity-75');
+                    submitBtn.innerHTML = originalBtnText;
+
+                    if(data.result === 'success') {
+                        // Gather checklist data and build HTML for summary
+                        let summaryHTML = `
+                            <div class="grid grid-cols-2 gap-y-2 gap-x-4 mb-4 pb-4 border-b border-gray-200">
+                                <div class="text-gray-500">ID APAR:</div>
+                                <div class="font-semibold text-gray-800">${aparId}</div>
+                                <div class="text-gray-500">Lokasi:</div>
+                                <div class="font-semibold text-gray-800">${location}</div>
+                                <div class="text-gray-500">Inspektur:</div>
+                                <div class="font-semibold text-gray-800">${inspector}</div>
+                                <div class="text-gray-500">Tanggal:</div>
+                                <div class="font-semibold text-gray-800">${formattedDisplayDate}</div>
+                            </div>
+                            <h4 class="font-bold text-gray-700 mb-3">Hasil Pengecekan:</h4>
+                            <ul class="space-y-2">
+                        `;
+
+                        let allGood = true;
+
+                        checklistItems.forEach(item => {
+                            const value = getRadioValue(item.id);
+                            
+                            let valueColor = 'text-gray-800';
+                            if (value === 'Baik') valueColor = 'text-green-600 font-semibold';
+                            else if (value === 'Rusak') {
+                                valueColor = 'text-red-600 font-semibold';
+                                allGood = false;
+                            }
+
+                            summaryHTML += `
+                                <li class="flex justify-between items-center bg-white p-2 rounded border border-gray-100">
+                                    <span class="text-gray-600">${item.label}</span>
+                                    <span class="${valueColor}">${value}</span>
+                                </li>
+                            `;
+                        });
+
+                        summaryHTML += `</ul>`;
+                        
+                        if (notes) {
+                            summaryHTML += `
+                                <div class="mt-4 pt-4 border-t border-gray-200">
+                                    <h4 class="font-bold text-gray-700 mb-1">Catatan:</h4>
+                                    <p class="text-gray-600 bg-yellow-50 p-3 rounded border border-yellow-100">${notes}</p>
+                                </div>
+                            `;
+                        }
+
+                        // Add overall status banner
+                        if (allGood) {
+                            summaryHTML = `
+                                <div class="bg-green-100 text-green-800 p-3 rounded-lg text-center font-bold mb-4 border border-green-200">
+                                    STATUS APAR: AMAN (SIAP DIGUNAKAN)
+                                </div>
+                            ` + summaryHTML;
+                        } else {
+                            summaryHTML = `
+                                <div class="bg-red-100 text-red-800 p-3 rounded-lg text-center font-bold mb-4 border border-red-200">
+                                    STATUS APAR: PERLU TINDAKAN / PERBAIKAN
+                                </div>
+                            ` + summaryHTML;
+                        }
+
+                        modalSummary.innerHTML = summaryHTML;
+
+                        // Show Modal
+                        modal.classList.remove('hidden');
+                        setTimeout(() => {
+                            modalContent.classList.remove('scale-95');
+                            modalContent.classList.add('scale-100');
+                        }, 10);
+                        
+                        // Opsional: Kosongkan form setelah sukses menyimpan
+                        form.reset();
+                        // Reset input "Lainnya" kembali ke mode hide
+                        document.getElementById('location_other').classList.add('hidden');
+                        document.getElementById('location_other').removeAttribute('required');
+                    } else {
+                        // Tampilkan pesan error di tombol
+                        submitBtn.innerHTML = 'Gagal! Coba Lagi';
+                        submitBtn.classList.replace('bg-red-600', 'bg-gray-800');
+                        setTimeout(() => {
+                            submitBtn.innerHTML = originalBtnText;
+                            submitBtn.classList.replace('bg-gray-800', 'bg-red-600');
+                        }, 3000);
+                    }
+                })
+                .catch(error => {
+                    // Penanganan saat jaringan terputus / fetch gagal
+                    console.error('Error!', error.message);
+                    submitBtn.disabled = false;
+                    submitBtn.classList.remove('cursor-not-allowed', 'opacity-75');
+                    
+                    submitBtn.innerHTML = 'Koneksi Gagal! Coba Lagi';
+                    submitBtn.classList.replace('bg-red-600', 'bg-gray-800');
+                    setTimeout(() => {
+                        submitBtn.innerHTML = originalBtnText;
+                        submitBtn.classList.replace('bg-gray-800', 'bg-red-600');
+                    }, 3000);
+                });
+            });
+
+            // Close Modal Logic
+            const closeModal = () => {
+                modalContent.classList.remove('scale-100');
+                modalContent.classList.add('scale-95');
+                setTimeout(() => {
+                    modal.classList.add('hidden');
+                }, 300);
+            };
+
+            btnClose.addEventListener('click', closeModal);
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) closeModal();
+            });
+
+            // Print Logic (Simple window.print)
+            btnPrint.addEventListener('click', () => {
+                window.print();
+            });
+        });
+    </script>
+</body>
+</html>
